@@ -9,6 +9,7 @@ VERSION=${1:-$(./Scripts/get-version.sh)}
 MAC_EXECUTABLE=${2:-CommandLineTool/swiftformat}
 LINUX_EXECUTABLE=${3:-CommandLineTool/swiftformat_linux}
 LINUX_AARCH64_EXECUTABLE=${4:-CommandLineTool/swiftformat_linux_aarch64}
+MIMALLOC_LICENSE=${5:-LICENSE.mimalloc}
 
 ARTIFACT_BUNDLE=swiftformat.artifactbundle
 INFO_TEMPLATE=Scripts/spm-artifact-bundle-info.template
@@ -23,6 +24,9 @@ mkdir $ARTIFACT_BUNDLE
 
 # Copy license into bundle
 cp LICENSE.md $ARTIFACT_BUNDLE
+if [ -f "$MIMALLOC_LICENSE" ]; then
+    cp "$MIMALLOC_LICENSE" $ARTIFACT_BUNDLE
+fi
 
 # Create bundle info.json from template, replacing version
 sed 's/__VERSION__/'"${VERSION}"'/g' $INFO_TEMPLATE > "${ARTIFACT_BUNDLE}/info.json"

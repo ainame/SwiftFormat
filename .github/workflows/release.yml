@@ -53,17 +53,22 @@ jobs:
           mv artifacts/linux_amd64/workspace/swiftformat "${HOME}/swiftformat_linux"
           aarch64-linux-gnu-strip artifacts/linux_arm64/workspace/swiftformat
           mv artifacts/linux_arm64/workspace/swiftformat "${HOME}/swiftformat_linux_aarch64"
+          cp artifacts/linux_amd64/workspace/LICENSE.mimalloc "${HOME}/LICENSE.mimalloc"
       - name: Upload AMD64 Artifact
         uses: actions/upload-artifact@v4
         with:
           name: swiftformat_linux
-          path: ~/swiftformat_linux
+          path: |
+            ~/swiftformat_linux
+            ~/LICENSE.mimalloc
           retention-days: 5
       - name: Upload ARM64 Artifact
         uses: actions/upload-artifact@v4
         with:
           name: swiftformat_linux_aarch64
-          path: ~/swiftformat_linux_aarch64
+          path: |
+            ~/swiftformat_linux_aarch64
+            ~/LICENSE.mimalloc
           retention-days: 5
 
   upload:
@@ -80,7 +85,7 @@ jobs:
       - name: Display structure of downloaded files
         run: ls -R downloaded_artifacts
       - name: Build artifact bundle
-        run: ./Scripts/spm-artifact-bundle.sh ${{ github.event.release.name }} downloaded_artifacts/swiftformat_macos/swiftformat downloaded_artifacts/swiftformat_linux/swiftformat_linux downloaded_artifacts/swiftformat_linux_aarch64/swiftformat_linux_aarch64
+        run: ./Scripts/spm-artifact-bundle.sh ${{ github.event.release.name }} downloaded_artifacts/swiftformat_macos/swiftformat downloaded_artifacts/swiftformat_linux/swiftformat_linux downloaded_artifacts/swiftformat_linux_aarch64/swiftformat_linux_aarch64 downloaded_artifacts/swiftformat_linux/LICENSE.mimalloc
       - name: Prepare files for upload
         run: |
           # Ensure binaries are executable
@@ -90,8 +95,8 @@ jobs:
 
           # Create individual zip files for each binary directly
           zip -j swiftformat.zip downloaded_artifacts/swiftformat_macos/swiftformat
-          zip -j swiftformat_linux.zip downloaded_artifacts/swiftformat_linux/swiftformat_linux
-          zip -j swiftformat_linux_aarch64.zip downloaded_artifacts/swiftformat_linux_aarch64/swiftformat_linux_aarch64
+          zip -j swiftformat_linux.zip downloaded_artifacts/swiftformat_linux/swiftformat_linux downloaded_artifacts/swiftformat_linux/LICENSE.mimalloc
+          zip -j swiftformat_linux_aarch64.zip downloaded_artifacts/swiftformat_linux_aarch64/swiftformat_linux_aarch64 downloaded_artifacts/swiftformat_linux_aarch64/LICENSE.mimalloc
       - name: Upload release assets
         uses: skx/github-action-publish-binaries@master
         env:
