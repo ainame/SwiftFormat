@@ -24,4 +24,13 @@ else
 fi
 BUILD_ARGS+=(--swift-sdk "${ARCH}-swift-linux-musl")
 
+# To improve performance with musl, increase the stack size to 512KiB and
+# replace musl's default allocator with mimalloc.
+BUILD_ARGS+=(
+	-Xlinker -z -Xlinker stack-size=0x80000
+	-Xlinker --whole-archive
+	-Xlinker /workspace/mimalloc-build/libmimalloc.a
+	-Xlinker --no-whole-archive
+)
+
 swift build "${BUILD_ARGS[@]}"
