@@ -9,6 +9,7 @@ BUILD_ARGS=(
 	--configuration release
 	-Xlinker -S
 )
+MIMALLOC_LIBRARY_PATH=${MIMALLOC_LIBRARY_PATH:-/workspace/mimalloc-build/libmimalloc.a}
 
 if [[ -z "$TARGETPLATFORM" ]]; then
 	ARCH="$(uname -m)"
@@ -29,7 +30,7 @@ BUILD_ARGS+=(--swift-sdk "${ARCH}-swift-linux-musl")
 BUILD_ARGS+=(
 	-Xlinker -z -Xlinker stack-size=0x80000
 	-Xlinker --whole-archive
-	-Xlinker /workspace/mimalloc-build/libmimalloc.a
+	-Xlinker "$MIMALLOC_LIBRARY_PATH"
 	-Xlinker --no-whole-archive
 )
 
